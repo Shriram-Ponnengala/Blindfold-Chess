@@ -32,3 +32,15 @@ export interface GameState {
   bestStreak: number;
   moveHistory: string[];
 }
+
+/** One answered (or missed) target, for the move replay on the game-over screen. */
+export interface MoveRecord {
+  before: Piece[];          // position just before this move
+  target: number;
+  piece: PieceType | null;  // null = never answered
+  answer?: PieceType;       // for an unanswered target: the piece that could reach it
+  from: number | null;
+  wrong: PieceType[];
+  secs: number | null;
+  points: number;
+}

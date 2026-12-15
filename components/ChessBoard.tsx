@@ -6,6 +6,10 @@ interface ChessBoardProps {
   pieces: Piece[];
   targetSquare: number | null;
   lastMoveLine: [number, number] | null;
+  /** Replay mode: arrow and last-move tint stay on instead of fading. */
+  still?: boolean;
+  /** Draw the arrow dashed (used for a move that was never played). */
+  dashedArrow?: boolean;
   pop?: { id: number; square: number; text: string; sub?: string; tone: 'good' | 'bad' } | null;
 }
 
@@ -19,7 +23,7 @@ const center = (idx: number) => ({
   y: Math.floor(idx / 8) * 12.5 + 6.25,
 });
 
-const ChessBoard: React.FC<ChessBoardProps> = ({ pieces, targetSquare, lastMoveLine, pop }) => {
+const ChessBoard: React.FC<ChessBoardProps> = ({ pieces, targetSquare, lastMoveLine, pop, still = false, dashedArrow = false }) => {
   const arrow = (() => {
     if (!lastMoveLine) return null;
     const a = center(lastMoveLine[0]);
@@ -69,7 +73,7 @@ const ChessBoard: React.FC<ChessBoardProps> = ({ pieces, targetSquare, lastMoveL
               {/* Last move tint */}
               {(isFrom || isTo) && (
                 <div
-                  className="absolute inset-0 animate-move-tint"
+                  className={`absolute inset-0 ${still ? '' : 'animate-move-tint'}`}
                   style={{ backgroundColor: BOARD_THEME.LAST_MOVE }}
                 />
               )}
@@ -133,7 +137,7 @@ const ChessBoard: React.FC<ChessBoardProps> = ({ pieces, targetSquare, lastMoveL
         {arrow && (
           <svg
             key={`${lastMoveLine![0]}-${lastMoveLine![1]}`}
-            className="absolute inset-0 w-full h-full pointer-events-none z-30 animate-arrow-fade"
+            className={`absolute inset-0 w-full h-full pointer-events-none z-30 ${still ? '' : 'animate-arrow-fade'}`}
             viewBox="0 0 100 100"
           >
             <defs>
@@ -149,6 +153,7 @@ const ChessBoard: React.FC<ChessBoardProps> = ({ pieces, targetSquare, lastMoveL
               stroke={BOARD_THEME.ARROW}
               strokeWidth="2.2"
               strokeLinecap="round"
+              strokeDasharray={dashedArrow ? '3 2.4' : undefined}
               markerEnd="url(#mb-arrowhead)"
             />
           </svg>

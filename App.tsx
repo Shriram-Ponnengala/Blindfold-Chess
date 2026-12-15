@@ -1,9 +1,10 @@
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { GameState, GamePhase, Difficulty, Piece, PieceType } from './types';
+import { GameState, GamePhase, Difficulty, Piece, PieceType, MoveRecord } from './types';
 import { canPieceReach, generatePosition, findValidTarget, squareToNotation } from './services/chessLogic';
 import { PALETTE, PIECE_ICONS } from './constants';
 import ChessBoard from './components/ChessBoard';
+import MoveReplay from './components/MoveReplay';
 import { soundService, haptics } from './services/soundService';
 
 const START_TIME = 120;
@@ -41,6 +42,8 @@ const App: React.FC = () => {
   const [pop, setPop] = useState<{ id: number; square: number; text: string; sub?: string; tone: 'good' | 'bad' } | null>(null);
   const targetShownAt = useRef<number>(Date.now());
   const popId = useRef(0);
+  const [moveLog, setMoveLog] = useState<MoveRecord[]>([]);
+  const [showMoves, setShowMoves] = useState(false);
 
   const showPop = (square: number, text: string, tone: 'good' | 'bad', sub?: string) => {
     const id = ++popId.current;
@@ -88,6 +91,8 @@ const App: React.FC = () => {
     setPulsingPiece(null);
     setMoveFeedback(null);
     setPop(null);
+    setMoveLog([]);
+    setShowMoves(false);
     setState({
       phase: 'OBSERVING',
       difficulty: diff,
@@ -151,6 +156,8 @@ const App: React.FC = () => {
     setPulsingPiece(null);
     setMoveFeedback(null);
     setPop(null);
+    setMoveLog([]);
+    setShowMoves(false);
     setState({
       phase: 'START',
       difficulty: Difficulty.EASY,
@@ -208,6 +215,7 @@ const App: React.FC = () => {
       setState(prev => ({ ...prev, lastMoveLine: [validPiece.square, answeredSquare] }));
       // 2) Then the points pop, once the arrow has landed
       setTimeout(() => showPop(answeredSquare, `+${points}`, 'good', streakHit ? `${state.currentStreak + 1} in a row!` : bonus.label || undefined), 350);
+      setMoveLog(log => [...log, { before: state.pieces, target: answeredSquare, piece: validPiece.type, from: validPiece.square, wrong: disabledOptions, secs, points }]);
       setMoveFeedback({ type, status: 'correct' });
       setDisabledOptions([]);
 
@@ -547,6 +555,17 @@ const App: React.FC = () => {
     const accuracy = attempts ? Math.round((state.correctMoves / attempts) * 100) : 0;
     const outOfLives = state.strikes >= MAX_STRIKES;
     const levelName = state.difficulty === Difficulty.EASY ? 'Easy' : state.difficulty === Difficulty.INTERMEDIATE ? 'Medium' : 'Hard';
+    // Moves played, plus the target left unanswered when the game ended
+    const records: MoveRecord[] = [...moveLog];
+    if (state.targetSquare !== null && state.targetSquare >= 0) {
+      const answer = state.pieces.find(p => canPieceReach(p.square, state.targetSquare!, p.type, state.pieces));
+      if (answer) records.push({ before: state.pieces, target: state.targetSquare, piece: null, from: answer.square, wrong: disabledOptions, secs: null, points: 0, answer: answer.type });
+    }
+
+    if (showMoves && records.length > 0) {
+      return <MoveReplay records={records} onClose={() => setShowMoves(false)} />;
+    }
+
     const stats = [
       { label: 'Correct', value: state.correctMoves },
       { label: 'Accuracy', value: `${accuracy}%` },
@@ -605,6 +624,20 @@ const App: React.FC = () => {
               </div>
             ))}
           </div>
+
+          {/* Move replay */}
+          {records.length > 0 && (
+            <button
+              onClick={() => setShowMoves(true)}
+              className="w-full mt-3 card card-hover rounded-2xl px-4 py-3 flex items-center justify-between text-sm font-semibold"
+            >
+              <span className="flex items-center gap-2.5">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+                View moves <span className="text-[#6f6a62] font-medium">· {records.length}</span>
+              </span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+          )}
 
           {/* Actions */}
           <div className="w-full flex flex-col sm:flex-row gap-2.5 mt-7">
