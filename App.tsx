@@ -283,17 +283,6 @@ const App: React.FC = () => {
     }
   };
 
-  const calculateGrade = () => {
-    const accuracy = state.correctMoves / (state.correctMoves + state.strikes || 1);
-    const score = state.score;
-    if (state.correctMoves + state.strikes === 0) return { rank: '–', label: 'No answers this time', desc: 'Answer at least one target to get a grade. Take your time memorizing, then trust your picture of the board.' };
-    if (score >= 200 && accuracy >= 0.9) return { rank: 'S', label: 'Grandmaster Vision', desc: 'You tracked every piece without slipping. Outstanding board sight.' };
-    if (score >= 150 && accuracy >= 0.8) return { rank: 'A', label: 'Sharp Vision', desc: 'Fast and accurate. You are holding the whole board clearly in your head.' };
-    if (score >= 80) return { rank: 'B', label: 'Solid Vision', desc: 'Good work. A few more rounds will make your tracking quicker and steadier.' };
-    if (score >= 40) return { rank: 'C', label: 'Growing Vision', desc: 'The skill is building. Before you tap, picture the path each piece would take.' };
-    return { rank: 'D', label: 'Keep Practicing', desc: 'Every round strengthens your board memory. Spend a little longer memorizing, then go one move at a time.' };
-  };
-
   const renderStartScreen = () => {
     const levels = [
       { diff: Difficulty.EASY, name: 'Easy', img: 'wP', tag: 'Beginner', pieces: 3, detail: 'Queen, rook, bishop or knight', dots: 1 },
@@ -596,7 +585,6 @@ const App: React.FC = () => {
   };
 
   const renderGameOver = () => {
-    const grade = calculateGrade();
     const attempts = state.correctMoves + state.strikes;
     const accuracy = attempts ? Math.round((state.correctMoves / attempts) * 100) : 0;
     const outOfLives = state.strikes >= MAX_STRIKES;
@@ -612,61 +600,40 @@ const App: React.FC = () => {
       return <MoveReplay records={records} onClose={() => setShowMoves(false)} />;
     }
 
+    const ico = (d: string, fill = false) => (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill={fill ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
+    );
     const stats = [
-      { label: 'Correct', value: state.correctMoves },
-      { label: 'Accuracy', value: `${accuracy}%` },
-      { label: 'Best streak', value: state.bestStreak },
-      { label: 'Mistakes', value: `${state.strikes}/${MAX_STRIKES}` },
+      { label: 'Correct', value: state.correctMoves, color: '#2b7a5f', icon: ico('M5 12.5l4.5 4.5L19 7.5') },
+      { label: 'Wrong', value: state.strikes, color: '#a3123f', icon: ico('M6 6l12 12M18 6L6 18') },
+      { label: 'Best streak', value: state.bestStreak, color: '#d4621c', icon: ico('M13 2L4.5 13.5H11L10 22l8.5-11.5H12L13 2z', true) },
+      { label: 'Accuracy', value: `${accuracy}%`, color: '#1d5f8a', icon: ico('M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 4.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zm0 3.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2z') },
     ];
 
     return (
-      <div className="w-full min-h-screen flex flex-col items-center justify-center px-4 py-10 animate-in fade-in zoom-in-95 duration-700 box-border" style={{ color: PALETTE.PRIMARY_TEXT }}>
-        <div className="w-full max-w-md flex flex-col items-center text-center">
+      <div className="w-full min-h-screen flex flex-col items-center justify-center px-4 pt-16 pb-10 animate-in fade-in zoom-in-95 duration-700 box-border" style={{ color: PALETTE.PRIMARY_TEXT }}>
+        <div className="w-full max-w-lg flex flex-col items-center text-center">
           {/* Why it ended */}
-          <span
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold"
-            style={outOfLives ? { backgroundColor: '#a3123f1a', color: '#a3123f' } : { backgroundColor: 'rgba(42,20,14,0.07)', color: '#7a5a4d' }}
-          >
-            {outOfLives ? (
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.4.4.6 1.6.6 2 0 .7-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>
-            ) : (
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/></svg>
-            )}
-            {outOfLives ? 'Out of lives' : "Time's up"} · {levelName}
-          </span>
+          <img src="/brand/blindfold-knight.png" alt="" className="h-16 w-auto" />
+          <h2 className="display text-[#592218] text-3xl sm:text-4xl font-extrabold mt-3">{outOfLives ? 'Out of lives' : "Time's up"}</h2>
+          <p className="text-sm text-[#7a5a4d] mt-1">{levelName} level</p>
 
-          {/* Score + grade */}
-          <div className="w-full mt-5 card rounded-3xl p-6 sm:p-8">
-            <div className="flex items-center justify-between gap-6">
-              <div className="text-left">
-                <span className="text-xs font-bold text-[#7a5a4d]">Final score</span>
-                <div className="display text-[#592218] text-6xl sm:text-7xl font-extrabold tabular-nums leading-none mt-1">{state.score}</div>
-              </div>
-              <div className="relative w-20 h-20 sm:w-24 sm:h-24 shrink-0">
-                <svg viewBox="0 0 84 84" className="w-full h-full -rotate-90">
-                  <circle cx="42" cy="42" r="36" fill="none" stroke="rgba(42,20,14,0.1)" strokeWidth="6" />
-                  <circle cx="42" cy="42" r="36" fill="none" stroke="#1d5f8a" strokeWidth="6" strokeLinecap="round"
-                    strokeDasharray={2 * Math.PI * 36} strokeDashoffset={2 * Math.PI * 36 * (1 - accuracy / 100)} />
-                </svg>
-                <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="serif font-bold text-3xl sm:text-4xl leading-none">{grade.rank}</span>
-                  <span className="text-xs font-bold text-[#7a5a4d] mt-0.5">Grade</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="text-left mt-6 pt-5 border-t border-black/5">
-              <p className="serif font-semibold text-xl sm:text-2xl">{grade.label}</p>
-              <p className="text-sm text-[#7a5a4d] mt-1.5 leading-relaxed">{grade.desc}</p>
-            </div>
+          {/* Score */}
+          <div className="mt-6">
+            <div className="display text-[#592218] text-7xl sm:text-8xl font-extrabold tabular-nums leading-none">{state.score}</div>
+            <p className="text-sm font-semibold text-[#7a5a4d] mt-2">points</p>
           </div>
 
           {/* Stats */}
-          <div className="w-full grid grid-cols-4 gap-2 mt-3">
-            {stats.map((s) => (
-              <div key={s.label} className="card rounded-2xl py-3 px-1">
-                <div className="display text-[#592218] text-lg sm:text-xl font-extrabold tabular-nums">{s.value}</div>
-                <div className="text-xs font-medium text-[#7a5a4d] mt-0.5">{s.label}</div>
+          <div className="w-full mt-7 rounded-3xl border border-[#f0d4bd] bg-[#fff7ef] grid grid-cols-2 sm:grid-cols-4">
+            {stats.map((st, i) => (
+              <div
+                key={st.label}
+                className={`px-3 py-4 sm:py-5 flex flex-col items-center ${i % 2 === 0 ? 'border-r' : 'sm:border-r'} ${i < 2 ? 'border-b sm:border-b-0' : ''} ${i === 3 ? 'border-r-0 sm:border-r-0' : ''} border-dotted border-[#e9c7ad]`}
+              >
+                <span className="w-8 h-8 rounded-full flex items-center justify-center" style={{ color: st.color, backgroundColor: `${st.color}1a` }}>{st.icon}</span>
+                <span className="display text-[#592218] text-3xl font-extrabold tabular-nums leading-none mt-2.5">{st.value}</span>
+                <span className="text-xs font-semibold text-[#7a5a4d] mt-1.5">{st.label}</span>
               </div>
             ))}
           </div>
@@ -696,13 +663,13 @@ const App: React.FC = () => {
             </button>
             <button
               onClick={goHome}
-              className="flex-1 min-h-12 rounded-full bg-black/5 px-6 text-base font-semibold text-[#2a140e] transition hover:bg-black/10 active:scale-[0.98]"
+              className="flex-1 min-h-12 rounded-full bg-[#fce8d5] px-6 text-base font-semibold text-[#592218] transition hover:brightness-95 active:scale-[0.98]"
             >
               Change level
             </button>
           </div>
 
-          <p className="serif italic text-sm text-[#7a5a4d] mt-8">“Visualization improves by doing.”</p>
+          <p className="serif italic text-sm sm:text-base mt-8">“Visualization improves by doing.”</p>
         </div>
       </div>
     );
