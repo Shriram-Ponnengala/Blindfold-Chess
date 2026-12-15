@@ -219,3 +219,8 @@ export const PIECE_ICONS: Record<PieceColor, Record<PieceType, React.ReactNode>>
     PAWN: <BlackPawn />,
   },
 };
+
+/** Neo piece images (public/pieces/neo), credit OwOHamper github.com/OwOHamper/Chess. */
+const NEO_LETTER: Record<PieceType, string> = { KING: 'K', QUEEN: 'Q', ROOK: 'R', BISHOP: 'B', KNIGHT: 'N', PAWN: 'P' };
+export const neoPiece = (type: PieceType, color: PieceColor = 'WHITE') =>
+  `/pieces/neo/${color === 'WHITE' ? 'w' : 'b'}${NEO_LETTER[type]}.png`;

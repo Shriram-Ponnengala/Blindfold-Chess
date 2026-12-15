@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { GameState, GamePhase, Difficulty, Piece, PieceType, MoveRecord } from './types';
 import { canPieceReach, generatePosition, findValidTarget, squareToNotation } from './services/chessLogic';
-import { PALETTE, PIECE_ICONS } from './constants';
+import { PALETTE, neoPiece } from './constants';
 import ChessBoard from './components/ChessBoard';
 import MoveReplay from './components/MoveReplay';
 import { soundService, haptics } from './services/soundService';
@@ -10,8 +10,6 @@ import { soundService, haptics } from './services/soundService';
 const START_TIME = 120;
 const MAX_STRIKES = 5;
 const BASE_POINTS = 10;
-/** File letter for the Neo piece images in /public/pieces/neo. */
-const NEO: Record<PieceType, string> = { KING: 'K', QUEEN: 'Q', ROOK: 'R', BISHOP: 'B', KNIGHT: 'N', PAWN: 'P' };
 
 /** Speed bonus on top of the base points. */
 const speedBonus = (secs: number) => (secs < 2 ? { pts: 5, label: 'Lightning' } : secs < 4 ? { pts: 3, label: 'Quick' } : { pts: 0, label: '' });
@@ -573,7 +571,7 @@ const App: React.FC = () => {
                       </span>
                     </div>
                   )}
-                  <img src={`/pieces/neo/w${NEO[type]}.png`} alt="" className="w-12 h-12 lg:w-16 lg:h-16 transition-transform group-enabled:group-hover:scale-110 drop-shadow-sm" />
+                  <img src={neoPiece(type)} alt="" className="w-12 h-12 lg:w-16 lg:h-16 transition-transform group-enabled:group-hover:scale-110 drop-shadow-sm" />
                   <span className="text-xs lg:text-sm font-bold capitalize" style={{ color: PALETTE.PRIMARY_TEXT }}>{type.toLowerCase()}</span>
                 </button>
               );

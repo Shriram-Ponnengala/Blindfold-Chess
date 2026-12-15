@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { MoveRecord, Piece, PieceType } from '../types';
-import { PIECE_ICONS } from '../constants';
+import { neoPiece } from '../constants';
 import { squareToNotation } from '../services/chessLogic';
 import ChessBoard from './ChessBoard';
 
@@ -80,7 +80,7 @@ const MoveReplay: React.FC<MoveReplayProps> = ({ records, onClose }) => {
           <div className="card rounded-2xl px-4 py-3 min-h-[76px] flex items-center gap-3">
             {rec && recType ? (
               <>
-                <span className="w-10 h-10 shrink-0" style={{ opacity: rec.piece ? 1 : 0.5 }}>{PIECE_ICONS['BLACK'][recType]}</span>
+                <img src={neoPiece(recType)} alt="" className="w-10 h-10 shrink-0 object-contain" style={{ opacity: rec.piece ? 1 : 0.5 }} />
                 <div className="flex-1 min-w-0">
                   <p className="font-bold">
                     {!rec.piece && <span className="font-medium text-[#7a5a4d]">Answer: </span>}
@@ -141,7 +141,7 @@ const MoveReplay: React.FC<MoveReplayProps> = ({ records, onClose }) => {
                     className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-left text-sm transition ${active ? 'bg-[#592218] text-white' : 'hover:bg-black/[0.04]'}`}
                   >
                     <span className={`w-6 text-xs font-bold tabular-nums ${active ? 'text-white/80' : 'text-[#7a5a4d]'}`}>{s}.</span>
-                    <span className="w-5 h-5 shrink-0" style={{ filter: active ? 'invert(1)' : undefined, opacity: r.piece ? 1 : 0.5 }}>{PIECE_ICONS['BLACK'][t]}</span>
+                    <img src={neoPiece(t)} alt="" className="w-5 h-5 shrink-0 object-contain" style={{ opacity: r.piece ? 1 : 0.5 }} />
                     <span className="flex-1 font-semibold tabular-nums">{squareToNotation(r.from!)} → {squareToNotation(r.target)}</span>
                     {r.piece ? (
                       <span className={`text-xs font-bold tabular-nums ${active ? 'text-white' : 'text-[#2b7a5f]'}`}>+{r.points}</span>

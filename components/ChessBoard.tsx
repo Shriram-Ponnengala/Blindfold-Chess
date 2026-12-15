@@ -1,6 +1,6 @@
 import React from 'react';
 import { Piece } from '../types';
-import { BOARD_THEME, PIECE_ICONS } from '../constants';
+import { BOARD_THEME, neoPiece } from '../constants';
 
 interface ChessBoardProps {
   pieces: Piece[];
@@ -119,14 +119,14 @@ const ChessBoard: React.FC<ChessBoardProps> = ({ pieces, targetSquare, lastMoveL
               {/* Piece */}
               {piece && (
                 <div
-                  className="relative z-20 w-[86%] h-[86%] transition-all duration-700 ease-out pointer-events-none"
+                  className="relative z-20 w-[92%] h-[92%] transition-all duration-700 ease-out pointer-events-none"
                   style={{
                     opacity: piece.isVisible ? 1 : 0,
                     transform: piece.isVisible ? 'scale(1)' : 'scale(0.75)',
-                    filter: 'drop-shadow(0 2px 2px rgba(0,0,0,0.28))',
+                    
                   }}
                 >
-                  {PIECE_ICONS[piece.color][piece.type]}
+                  <img src={neoPiece(piece.type, piece.color)} alt="" draggable={false} className="w-full h-full object-contain select-none" />
                 </div>
               )}
             </div>
