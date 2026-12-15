@@ -39,16 +39,16 @@ const App: React.FC = () => {
   const [pulsingPiece, setPulsingPiece] = useState<PieceType | null>(null);
   const [moveFeedback, setMoveFeedback] = useState<{ type: PieceType; status: 'correct' | 'incorrect' } | null>(null);
   const [countdown, setCountdown] = useState<number | null>(null);
-  const [pop, setPop] = useState<{ id: number; square: number; text: string; sub?: string; tone: 'good' | 'bad' } | null>(null);
+  const [pop, setPop] = useState<{ id: number; square: number; text: string; sub?: string; tone: 'good' | 'special' | 'bad' } | null>(null);
   const targetShownAt = useRef<number>(Date.now());
   const popId = useRef(0);
   const [moveLog, setMoveLog] = useState<MoveRecord[]>([]);
   const [showMoves, setShowMoves] = useState(false);
 
-  const showPop = (square: number, text: string, tone: 'good' | 'bad', sub?: string) => {
+  const showPop = (square: number, text: string, tone: 'good' | 'special' | 'bad', sub?: string) => {
     const id = ++popId.current;
     setPop({ id, square, text, sub, tone });
-    setTimeout(() => setPop(p => (p?.id === id ? null : p)), 1100);
+    setTimeout(() => setPop(p => (p?.id === id ? null : p)), 1300);
   };
 
   // Start the answer clock whenever a new target appears or play resumes
@@ -214,7 +214,9 @@ const App: React.FC = () => {
       const answeredSquare = state.targetSquare;
       setState(prev => ({ ...prev, lastMoveLine: [validPiece.square, answeredSquare] }));
       // 2) Then the points pop, once the arrow has landed
-      setTimeout(() => showPop(answeredSquare, `+${points}`, 'good', streakHit ? `${state.currentStreak + 1} in a row!` : bonus.label || undefined), 350);
+      // Plain answers get a calm ripple; fast answers and streaks get sparks
+      const special = streakHit || bonus.pts > 0;
+      setTimeout(() => showPop(answeredSquare, `+${points}`, special ? 'special' : 'good', streakHit ? `${state.currentStreak + 1} in a row` : bonus.label || undefined), 350);
       setMoveLog(log => [...log, { before: state.pieces, target: answeredSquare, piece: validPiece.type, from: validPiece.square, wrong: disabledOptions, secs, points }]);
       setMoveFeedback({ type, status: 'correct' });
       setDisabledOptions([]);
@@ -259,7 +261,7 @@ const App: React.FC = () => {
       setIsProcessing(true); // LOCK INPUT
       soundService.playIncorrect();
       haptics.wrong();
-      showPop(state.targetSquare, '−1', 'bad', 'life');
+      showPop(state.targetSquare, '−1', 'bad');
       setPulsingPiece(type);
       setMoveFeedback({ type, status: 'incorrect' });
       

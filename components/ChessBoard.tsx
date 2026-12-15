@@ -10,7 +10,7 @@ interface ChessBoardProps {
   still?: boolean;
   /** Draw the arrow dashed (used for a move that was never played). */
   dashedArrow?: boolean;
-  pop?: { id: number; square: number; text: string; sub?: string; tone: 'good' | 'bad' } | null;
+  pop?: { id: number; square: number; text: string; sub?: string; tone: 'good' | 'special' | 'bad' } | null;
 }
 
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
@@ -22,6 +22,18 @@ const center = (idx: number) => ({
   x: (idx % 8) * 12.5 + 6.25,
   y: Math.floor(idx / 8) * 12.5 + 6.25,
 });
+
+/** Spark burst for fast answers and streaks: colour, end offset (roughly % of a square), shape, delay. */
+const SPARKS = [
+  { c: '#d4621c', x: -120, y: -150, round: false, d: 0 },
+  { c: '#1d5f8a', x: 130, y: -140, round: true, d: 20 },
+  { c: '#f2b77a', x: -160, y: 10, round: false, d: 40 },
+  { c: '#2b7a5f', x: 165, y: 30, round: true, d: 10 },
+  { c: '#592218', x: 10, y: -200, round: true, d: 30 },
+  { c: '#f2b77a', x: 90, y: 120, round: false, d: 50 },
+  { c: '#1d5f8a', x: -100, y: 120, round: false, d: 25 },
+  { c: '#d4621c', x: 60, y: -190, round: true, d: 45 },
+];
 
 const ChessBoard: React.FC<ChessBoardProps> = ({ pieces, targetSquare, lastMoveLine, pop, still = false, dashedArrow = false }) => {
   const arrow = (() => {
@@ -159,29 +171,38 @@ const ChessBoard: React.FC<ChessBoardProps> = ({ pieces, targetSquare, lastMoveL
           </svg>
         )}
 
-        {/* Points pop: floats up from the answered square */}
+        {/* Answer feedback on the answered square:
+            good = green flash, ripple ring, small +10 floating up
+            special (fast answer or streak) = the same plus a spark burst and an orange pill
+            bad = square shakes red, a heart pops up and drops away */}
         {pop && (
           <div
             key={pop.id}
-            className="absolute z-40 pointer-events-none animate-points-pop flex flex-col items-center"
-            style={{ left: `${(pop.square % 8) * 12.5 + 6.25}%`, top: `${Math.floor(pop.square / 8) * 12.5 + 6.25}%` }}
+            className="absolute z-40 pointer-events-none"
+            style={{ left: `${(pop.square % 8) * 12.5}%`, top: `${Math.floor(pop.square / 8) * 12.5}%`, width: '12.5%', height: '12.5%' }}
           >
-            <span
-              className="font-extrabold text-4xl sm:text-5xl lg:text-6xl leading-none px-5 py-2.5 sm:px-6 sm:py-3 rounded-full text-white tabular-nums"
-              style={{
-                backgroundColor: pop.tone === 'good' ? BOARD_THEME.SUCCESS : BOARD_THEME.DANGER,
-                boxShadow: '0 10px 24px -6px rgba(0,0,0,0.5), 0 0 0 3px rgba(255,255,255,0.9)',
-              }}
-            >
-              {pop.text}
-            </span>
-            {pop.sub && (
-              <span
-                className="mt-1.5 text-sm sm:text-base font-bold px-3 py-1 rounded-full whitespace-nowrap"
-                style={{ backgroundColor: 'rgba(255,255,255,0.95)', color: pop.tone === 'good' ? BOARD_THEME.SUCCESS : BOARD_THEME.DANGER }}
-              >
-                {pop.sub}
-              </span>
+            {pop.tone === 'bad' ? (
+              <>
+                <div className="absolute inset-0 fx-shake-red" />
+                <span className="fx-pill fx-heart" style={{ backgroundColor: BOARD_THEME.DANGER }} aria-label="Lost a life">
+                  <svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.4.4.6 1.6.6 2 0 .7-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>
+                </span>
+              </>
+            ) : (
+              <>
+                <div className="absolute inset-0 fx-flash-green" />
+                <div className="absolute inset-0 fx-ripple" />
+                {pop.tone === 'special' && SPARKS.map((sp, i) => (
+                  <i key={i} className="fx-spark" style={{ backgroundColor: sp.c, borderRadius: sp.round ? '50%' : '2px', '--x': `${sp.x * 7}%`, '--y': `${sp.y * 7}%`, animationDelay: `${sp.d}ms` } as React.CSSProperties} />
+                ))}
+                <span
+                  className={`fx-pill ${pop.tone === 'special' ? 'fx-pop-special' : 'fx-rise'}`}
+                  style={{ backgroundColor: pop.tone === 'special' ? '#d4621c' : BOARD_THEME.SUCCESS }}
+                >
+                  {pop.text}
+                  {pop.sub && <span className="fx-sub">{pop.sub}</span>}
+                </span>
+              </>
             )}
           </div>
         )}
