@@ -6,21 +6,28 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Blindfold Trainer | Chess Visualization</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&display=swap" rel="stylesheet">
-    <meta name="theme-color" content="#f6f3ee">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+    <meta name="theme-color" content="#f9d6a4">
     <style>
-        /* VCA Studio design tokens */
+        /* VCAtheme (VCA Studio "storybook" preset) */
         :root {
-            --bg: #f6f3ee;
-            --surface: #ffffff;
-            --fg: #1f1d1a;
-            --muted: #6f6a62;
-            --accent: #2f7d4f;
-            --danger: #c0392b;
+            --bg: #ffffff;
+            --surface: #faf7f2;
+            --tile: #fff7ef;
+            --fg: #2a140e;
+            --muted: #7a5a4d;
+            --accent: #1d5f8a;
+            --heading: #592218;
+            --success: #2b7a5f;
+            --danger: #a3123f;
+            --bar: #f9d6a4;
+            --cream: #fce8d5;
+            --line: #f0d4bd;
         }
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            letter-spacing: -0.011em;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             margin: 0;
             padding: 0;
             background: var(--bg);
@@ -32,16 +39,14 @@
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
         }
-        /* Display text: same system font, heavier and tighter (VCA has no serif) */
-        .serif {
-            font-family: inherit;
-            letter-spacing: -0.025em;
-        }
-        .brand {
-            font-family: 'Fredoka', system-ui, sans-serif;
-            font-weight: 600;
+        /* Headings and big numbers: Outfit in the theme's maroon */
+        .serif, .brand, .display {
+            font-family: 'Outfit', 'Inter', system-ui, sans-serif;
             letter-spacing: -0.01em;
         }
+        .serif, .brand { color: var(--heading); }
+        .brand { font-weight: 800; }
+        .serif.italic { font-family: 'Inter', system-ui, sans-serif; color: var(--heading); }
         @keyframes subtle-pulse {
             0% { transform: scale(1); border-color: rgba(0,0,0,0.05); box-shadow: 0 0 0 rgba(17,17,17, 0); }
             50% { transform: scale(1.02); border-color: var(--danger); box-shadow: 0 10px 20px rgba(17,17,17, 0.08); }
@@ -150,13 +155,13 @@
         /* VCA Studio card: white surface, hairline border, soft shadow */
         .card {
             background: var(--surface);
-            border: 1px solid rgba(0, 0, 0, 0.05);
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px -1px rgba(0, 0, 0, 0.06);
+            border: 1px solid rgba(89, 34, 24, 0.08);
+            box-shadow: 0 1px 3px rgba(89, 34, 24, 0.07), 0 1px 2px -1px rgba(89, 34, 24, 0.05);
         }
         .card-hover { transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
         .card-hover:hover:not(:disabled) {
-            border-color: rgba(47, 125, 79, 0.45);
-            box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.12);
+            border-color: rgba(29, 95, 138, 0.35);
+            box-shadow: 0 8px 20px -6px rgba(89, 34, 24, 0.18);
             transform: translateY(-1px);
         }
         .card-hover:active:not(:disabled) { transform: scale(0.98); }

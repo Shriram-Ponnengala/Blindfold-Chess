@@ -169,7 +169,7 @@ const ChessBoard: React.FC<ChessBoardProps> = ({ pieces, targetSquare, lastMoveL
             <span
               className="font-extrabold text-4xl sm:text-5xl lg:text-6xl leading-none px-5 py-2.5 sm:px-6 sm:py-3 rounded-full text-white tabular-nums"
               style={{
-                backgroundColor: pop.tone === 'good' ? BOARD_THEME.TARGET : '#c0392b',
+                backgroundColor: pop.tone === 'good' ? BOARD_THEME.SUCCESS : BOARD_THEME.DANGER,
                 boxShadow: '0 10px 24px -6px rgba(0,0,0,0.5), 0 0 0 3px rgba(255,255,255,0.9)',
               }}
             >
@@ -178,7 +178,7 @@ const ChessBoard: React.FC<ChessBoardProps> = ({ pieces, targetSquare, lastMoveL
             {pop.sub && (
               <span
                 className="mt-1.5 text-sm sm:text-base font-bold px-3 py-1 rounded-full whitespace-nowrap"
-                style={{ backgroundColor: 'rgba(255,255,255,0.95)', color: pop.tone === 'good' ? BOARD_THEME.TARGET : '#c0392b' }}
+                style={{ backgroundColor: 'rgba(255,255,255,0.95)', color: pop.tone === 'good' ? BOARD_THEME.SUCCESS : BOARD_THEME.DANGER }}
               >
                 {pop.sub}
               </span>
